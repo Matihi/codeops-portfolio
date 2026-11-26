@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import { Role } from '../common/common.types.js';
 
 export interface User {
   id: number;
   email: string;
   passwordHash: string;
-  roles: string[];
+  roles: Role[];
   refreshHash: string | null;
 }
 
@@ -26,7 +27,7 @@ export class UsersService {
       id: this.nextId++,
       email: data.email,
       passwordHash: data.passwordHash,
-      roles: ['customer'],
+      roles: ['student'],
       refreshHash: null,
     };
 
