@@ -2,11 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { Role } from '../../common/common.types.js';
 
 type JwtPayload = {
   sub: number;
   email: string;
-  roles: string[];
+  roles: Role[];
 };
 
 @Injectable()
