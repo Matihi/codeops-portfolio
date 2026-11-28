@@ -27,7 +27,13 @@ export class UsersService {
       id: this.nextId++,
       email: data.email,
       passwordHash: data.passwordHash,
-      roles: ['student'],
+      roles:
+        data.email === 'almaz@example.et'
+          ? ['admin']
+          : data.email === 'abebe@example.et' ||
+              data.email === 'kebede@example.et'
+            ? ['organizer']
+            : ['student'],
       refreshHash: null,
     };
 
