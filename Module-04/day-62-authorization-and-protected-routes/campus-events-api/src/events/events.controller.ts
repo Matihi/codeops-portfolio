@@ -19,7 +19,6 @@ import { SessionsService } from '../sessions/sessions.service.js';
 import { Session } from '../sessions/sessions.interfaces.js';
 import { SessionForEventNotFoundError } from '../sessions/sessions.errors.js';
 import type { Page } from '../common/common.interfaces.js';
-import { ApiKeyGuard } from '../common/guards/api-key.guard.js';
 import { RolesGuard } from '../common/guards/roles.guard.js';
 import { Roles } from '../common/decorators/roles.decorators.js';
 import { UseInterceptors } from '@nestjs/common';
@@ -27,7 +26,7 @@ import { TimingInterceptor } from '../common/interceptors/timing.interceptor.js'
 import { UpdateEventDto } from './dto/update-event.dto.js';
 
 @Controller({ path: 'events', version: '1' })
-@UseGuards(ApiKeyGuard, RolesGuard)
+@UseGuards(RolesGuard)
 @UseInterceptors(TimingInterceptor)
 export class EventsV1Controller {
   constructor(
