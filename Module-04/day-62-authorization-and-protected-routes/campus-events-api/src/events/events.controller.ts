@@ -5,6 +5,7 @@ import {
   Header,
   NotFoundException,
   Param,
+  Patch,
   Post,
   Query,
   UseGuards,
@@ -23,6 +24,7 @@ import { RolesGuard } from '../common/guards/roles.guard.js';
 import { Roles } from '../common/decorators/roles.decorators.js';
 import { UseInterceptors } from '@nestjs/common';
 import { TimingInterceptor } from '../common/interceptors/timing.interceptor.js';
+import { UpdateEventDto } from './dto/update-event.dto.js';
 
 @Controller({ path: 'events', version: '1' })
 @UseGuards(ApiKeyGuard, RolesGuard)
@@ -96,5 +98,14 @@ export class EventsV1Controller {
   @Header('Cache-Control', 'no-store')
   async create(@Body() dto: CreateEventDto): Promise<Event> {
     return this.eventsService.create(dto);
+  }
+
+  @Patch(':id')
+  @Roles('admin', 'organizer')
+  async update(
+    @Param('id') id: string,
+    @Body() dto: UpdateEventDto,
+  ): Promise<Event> {
+    return this.eventsService.update(id, dto);
   }
 }
