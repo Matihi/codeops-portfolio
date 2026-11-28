@@ -18,12 +18,13 @@ import { FindEventsQueryDto } from './dto/find-events-query.dto.js';
 import { SessionsService } from '../sessions/sessions.service.js';
 import { Session } from '../sessions/sessions.interfaces.js';
 import { SessionForEventNotFoundError } from '../sessions/sessions.errors.js';
-import type { Page } from '../common/common.interfaces.js';
+import type { AuthUser, Page } from '../common/common.interfaces.js';
 import { RolesGuard } from '../common/guards/roles.guard.js';
 import { Roles } from '../common/decorators/roles.decorators.js';
 import { UseInterceptors } from '@nestjs/common';
 import { TimingInterceptor } from '../common/interceptors/timing.interceptor.js';
 import { UpdateEventDto } from './dto/update-event.dto.js';
+import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 
 @Controller({ path: 'events', version: '1' })
 @UseGuards(RolesGuard)
@@ -95,8 +96,11 @@ export class EventsV1Controller {
   @Post()
   @Roles('admin')
   @Header('Cache-Control', 'no-store')
-  async create(@Body() dto: CreateEventDto): Promise<Event> {
-    return this.eventsService.create(dto);
+  async create(
+    @Body() dto: CreateEventDto,
+    @CurrentUser() user: AuthUser,
+  ): Promise<Event> {
+    return this.eventsService.create(dto, user.id);
   }
 
   @Patch(':id')

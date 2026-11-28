@@ -7,6 +7,7 @@ export const EVENTS_SEED = [
     eventDate: new Date('2026-11-05T09:00:00.000Z'),
     category: 'technology',
     isPublished: true,
+    organizerId: 1,
   },
   {
     id: 'evt-102',
@@ -16,6 +17,7 @@ export const EVENTS_SEED = [
     eventDate: new Date('2026-11-09T08:30:00.000Z'),
     category: 'technology',
     isPublished: false,
+    organizerId: 2,
   },
   {
     id: 'evt-103',
@@ -26,6 +28,7 @@ export const EVENTS_SEED = [
     eventDate: new Date('2026-11-11T10:00:00.000Z'),
     category: 'business',
     isPublished: true,
+    organizerId: 2,
   },
   {
     id: 'evt-104',
@@ -35,6 +38,7 @@ export const EVENTS_SEED = [
     eventDate: new Date('2026-11-16T13:00:00.000Z'),
     category: 'sports',
     isPublished: true,
+    organizerId: 3,
   },
   {
     id: 'evt-105',
@@ -45,6 +49,7 @@ export const EVENTS_SEED = [
     eventDate: new Date('2026-11-20T09:30:00.000Z'),
     category: 'technology',
     isPublished: true,
+    organizerId: 3,
   },
   {
     id: 'evt-106',
@@ -55,5 +60,6 @@ export const EVENTS_SEED = [
     eventDate: new Date('2026-11-27T08:00:00.000Z'),
     category: 'environment',
     isPublished: false,
+    organizerId: 4,
   },
 ];

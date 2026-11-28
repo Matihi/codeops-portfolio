@@ -6,6 +6,7 @@ export interface Event {
   eventDate: Date;
   category: string;
   isPublished: boolean;
+  organizerId: number;
 }
 
 export interface EventRepository {

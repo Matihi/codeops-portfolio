@@ -74,7 +74,7 @@ export class EventsService {
     };
   }
 
-  async create(dto: CreateEventDto): Promise<Event> {
+  async create(dto: CreateEventDto, organizerId: number): Promise<Event> {
     const idNum =
       Math.max(
         0,
@@ -87,6 +87,7 @@ export class EventsService {
       id,
       ...dto,
       eventDate: new Date(dto.eventDate),
+      organizerId,
     });
   }
 
