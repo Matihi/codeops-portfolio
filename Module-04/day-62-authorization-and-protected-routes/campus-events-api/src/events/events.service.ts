@@ -5,6 +5,7 @@ import { EventNotFoundError } from './events.errors.js';
 import { CreateEventDto } from './dto/create-event.dto.js';
 import { FindEventsQueryDto } from './dto/find-events-query.dto.js';
 import type { Page } from '../common/common.interfaces.js';
+import { UpdateEventDto } from './dto/update-event.dto.js';
 
 @Injectable()
 export class EventsService {
@@ -87,5 +88,50 @@ export class EventsService {
       ...dto,
       eventDate: new Date(dto.eventDate),
     });
+  }
+
+  async update(eventId: string, dto: UpdateEventDto): Promise<Event> {
+    const event = await this.repository.findById(eventId);
+    if (!event) {
+      throw new EventNotFoundError(eventId);
+    }
+
+    const definedUpdates = Object.fromEntries(
+      Object.entries(dto).filter(
+        ([_, value]) => value !== undefined && value !== null,
+      ),
+    ) as UpdateEventDto;
+
+    const keys = Object.keys(definedUpdates) as Array<
+      keyof typeof definedUpdates
+    >;
+    if (keys.length === 0) {
+      return event;
+    }
+
+    const eventToBeUpdated = {
+      ...event,
+      eventDate: event.eventDate.toISOString(),
+    };
+
+    for (const key of keys) {
+      this.assignValue(eventToBeUpdated, definedUpdates, key);
+    }
+
+    return this.repository.save({
+      ...eventToBeUpdated,
+      eventDate: new Date(eventToBeUpdated.eventDate),
+    });
+  }
+
+  private assignValue<T extends object, K extends keyof T>(
+    target: T,
+    source: Partial<T>,
+    key: K,
+  ) {
+    const value = source[key];
+    if (value !== undefined && value !== null) {
+      target[key] = value;
+    }
   }
 }
