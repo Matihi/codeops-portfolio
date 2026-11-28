@@ -61,3 +61,16 @@ x-api-key: {{$dotenv ADMIN_TEST_KEY}}
     "category": "education",
     "isPublished": true
   }
+
+###
+@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoiYWxtYXpAZXhhbXBsZS5ldCIsInJvbGVzIjpbInN0dWRlbnQiXSwiaWF0IjoxNzk1ODUyMTMyLCJleHAiOjE3OTU4NTMwMzJ9.S5ehtBQokX9pC27mVyZxssmFO4_TFhbpbo6AmZjvQHw
+
+###
+PATCH {{baseUrl}}/events/evt-101
+Content-Type: application/json
+x-api-key: {{$dotenv ADMIN_TEST_KEY}}
+Authorization: Bearer {{accessToken}}
+
+{
+  "title": "Cloud Computing 101"
+}
