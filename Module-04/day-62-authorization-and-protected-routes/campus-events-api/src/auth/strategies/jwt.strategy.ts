@@ -5,7 +5,7 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { Role } from '../../common/common.types.js';
 import { AuthUser } from '../../common/common.interfaces.js';
 
-type JwtPayload = {
+export type JwtPayload = {
   sub: number;
   email: string;
   roles: Role[];
