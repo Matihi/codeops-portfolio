@@ -9,6 +9,7 @@ import * as argon2 from 'argon2';
 import { UsersService, User } from '../users/users.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { JwtPayload } from './strategies/jwt.strategy.js';
 
 @Injectable()
 export class AuthService {
@@ -51,7 +52,7 @@ export class AuthService {
   }
 
   private async issueTokens(user: User) {
-    const accessPayload = {
+    const accessPayload: JwtPayload = {
       sub: user.id,
       email: user.email,
       roles: user.roles,
