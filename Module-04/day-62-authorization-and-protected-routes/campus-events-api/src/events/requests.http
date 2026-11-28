@@ -4,7 +4,9 @@ GET {{baseUrl}}
 
 ###
 GET {{baseUrl}}/events
-x-api-key: {{$dotenv CORRECT_TEST_KEY}}
+Authorization: Bearer {{accessToken}}
+# x-api-key: {{$dotenv CORRECT_TEST_KEY}}
+
 ###
 GET  {{baseUrl}}/events?category=technology
 
@@ -16,7 +18,7 @@ GET {{baseUrl}}/events?sortBy=eventDate&order=asc&page=2&limit=2
 
 ###
 GET {{baseUrl}}/events/upcoming
-
+Authorization: Bearer {{accessToken}}
 ###
 GET {{baseUrl}}/events/evt-101
 
@@ -38,6 +40,7 @@ x-api-key: {{$dotenv CORRECT_TEST_KEY}}
 POST {{baseUrl}}/events HTTP/1.1
 Content-Type: application/json
 x-api-key: {{$dotenv ADMIN_TEST_KEY}}
+Authorization: Bearer {{accessToken}}
 
 {
     "title": "Photography Workshop",
