@@ -4,6 +4,8 @@ import { RegisterDto } from './dto/register.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RefreshDto } from './dto/refresh.dto.js';
 import { Public } from '../common/decorators/public.decorator.js';
+import type { AuthUser } from '../common/common.interfaces.js';
+import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 
 @Controller('auth')
 export class AuthController {
@@ -22,17 +24,8 @@ export class AuthController {
   }
 
   @Get('me')
-  getMe(
-    @Req()
-    req: {
-      user: {
-        id: number;
-        email: string;
-        roles: string[];
-      };
-    },
-  ) {
-    return req.user;
+  getMe(@CurrentUser() user: AuthUser) {
+    return user;
   }
 
   @Public()
@@ -42,16 +35,7 @@ export class AuthController {
   }
 
   @Post('logout')
-  logout(
-    @Req()
-    req: {
-      user: {
-        id: number;
-        email: string;
-        roles: string[];
-      };
-    },
-  ) {
-    return this.authService.logout(req.user.id);
+  logout(@CurrentUser() user: AuthUser) {
+    return this.authService.logout(user.id);
   }
 }
