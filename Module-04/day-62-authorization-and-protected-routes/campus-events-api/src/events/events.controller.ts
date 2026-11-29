@@ -27,6 +27,7 @@ import { UpdateEventDto } from './dto/update-event.dto.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { EventPolicyGuard } from '../common/guards/event-policy.guard.js';
 import { CheckPolicy } from '../common/decorators/check-policy.decorator.js';
+import { UpdateSessionDto } from '../sessions/dto/update-session.dto.js';
 
 @Controller({ path: 'events', version: '1' })
 @UseGuards(RolesGuard, EventPolicyGuard)
@@ -112,5 +113,25 @@ export class EventsV1Controller {
     @Body() dto: UpdateEventDto,
   ): Promise<Event> {
     return this.eventsService.update(id, dto);
+  }
+
+  @Patch(':eventId/sessions/:sessionId')
+  async updateSessionForEvent(
+    @Param('eventId') eventId: string,
+    @Param('sessionId') sessionId: string,
+    @Body() dto: UpdateSessionDto,
+  ): Promise<Session> {
+    try {
+      return await this.sessionsService.updateSessionForEvent(
+        sessionId,
+        eventId,
+        dto,
+      );
+    } catch (error) {
+      if (error instanceof SessionForEventNotFoundError) {
+        throw new NotFoundException(error.message);
+      }
+      throw error;
+    }
   }
 }
