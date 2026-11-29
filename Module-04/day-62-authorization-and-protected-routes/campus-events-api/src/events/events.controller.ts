@@ -28,9 +28,11 @@ import { CurrentUser } from '../common/decorators/current-user.decorator.js';
 import { EventPolicyGuard } from '../common/guards/event-policy.guard.js';
 import { CheckPolicy } from '../common/decorators/check-policy.decorator.js';
 import { UpdateSessionDto } from '../sessions/dto/update-session.dto.js';
+import { SessionPolicyGuard } from '../common/guards/session-policy.guard.js';
+import { CheckSessionPolicy } from '../common/decorators/check-session-policy.decorator.js';
 
 @Controller({ path: 'events', version: '1' })
-@UseGuards(RolesGuard, EventPolicyGuard)
+@UseGuards(RolesGuard, EventPolicyGuard, SessionPolicyGuard)
 @UseInterceptors(TimingInterceptor)
 export class EventsV1Controller {
   constructor(
@@ -116,6 +118,7 @@ export class EventsV1Controller {
   }
 
   @Patch(':eventId/sessions/:sessionId')
+  @CheckSessionPolicy('update')
   async updateSessionForEvent(
     @Param('eventId') eventId: string,
     @Param('sessionId') sessionId: string,
