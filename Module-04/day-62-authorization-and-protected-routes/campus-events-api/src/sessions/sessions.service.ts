@@ -6,6 +6,7 @@ import {
   SessionNotFoundError,
 } from './sessions.errors.js';
 import type { Page } from '../common/common.interfaces.js';
+import { UpdateSessionDto } from './dto/update-session.dto.js';
 
 @Injectable()
 export class SessionsService {
@@ -43,5 +44,57 @@ export class SessionsService {
       throw new SessionForEventNotFoundError(sessionId, eventId);
     }
     return session;
+  }
+
+  async updateSessionForEvent(
+    sessionId: string,
+    eventId: string,
+    dto: UpdateSessionDto,
+  ): Promise<Session> {
+    const session = await this.repository.findOneByEventId(sessionId, eventId);
+    if (!session) {
+      throw new SessionForEventNotFoundError(sessionId, eventId);
+    }
+
+    const definedUpdates = Object.fromEntries(
+      Object.entries(dto).filter(
+        ([_, value]) => value !== undefined && value !== null,
+      ),
+    ) as UpdateSessionDto;
+
+    const keys = Object.keys(definedUpdates) as Array<
+      keyof typeof definedUpdates
+    >;
+
+    if (keys.length === 0) {
+      return session;
+    }
+
+    const sessionToBeUpdated = {
+      ...session,
+      startsAt: session.startsAt.toISOString(),
+      endsAt: session.endsAt.toISOString(),
+    };
+
+    for (const key of keys) {
+      this.assignValue(sessionToBeUpdated, definedUpdates, key);
+    }
+
+    return this.repository.save({
+      ...sessionToBeUpdated,
+      startsAt: new Date(sessionToBeUpdated.startsAt),
+      endsAt: new Date(sessionToBeUpdated.endsAt),
+    });
+  }
+
+  private assignValue<T extends object, K extends keyof T>(
+    target: T,
+    source: Partial<T>,
+    key: K,
+  ) {
+    const value = source[key];
+    if (value !== undefined && value !== null) {
+      target[key] = value;
+    }
   }
 }
