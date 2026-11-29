@@ -5,6 +5,7 @@ import { EVENT_REPOSITORY } from './events.token.js';
 import { InMemoryEventsRepository } from './events.repository.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
 import { ConfigModule } from '@nestjs/config';
+import { EventPolicy } from '../common/policies/event.policy.js';
 
 @Module({
   imports: [SessionsModule, ConfigModule],
@@ -12,6 +13,7 @@ import { ConfigModule } from '@nestjs/config';
   providers: [
     EventsService,
     { provide: EVENT_REPOSITORY, useClass: InMemoryEventsRepository },
+    EventPolicy,
   ],
 })
 export class EventsModule {}
