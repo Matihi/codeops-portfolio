@@ -3,6 +3,7 @@ import { SessionsController } from './sessions.controller.js';
 import { SessionsService } from './sessions.service.js';
 import { SESSION_REPOSITORY } from './sessions.token.js';
 import { InMemorySessionsRepository } from './sessions.repository.js';
+import { SessionPolicy } from '../common/policies/session.policy.js';
 
 @Module({
   controllers: [SessionsController],
@@ -12,7 +13,8 @@ import { InMemorySessionsRepository } from './sessions.repository.js';
       provide: SESSION_REPOSITORY,
       useClass: InMemorySessionsRepository,
     },
+    SessionPolicy,
   ],
-  exports: [SessionsService],
+  exports: [SessionsService, SessionPolicy],
 })
 export class SessionsModule {}
