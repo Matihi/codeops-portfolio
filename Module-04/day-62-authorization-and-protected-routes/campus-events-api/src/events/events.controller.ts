@@ -25,9 +25,11 @@ import { UseInterceptors } from '@nestjs/common';
 import { TimingInterceptor } from '../common/interceptors/timing.interceptor.js';
 import { UpdateEventDto } from './dto/update-event.dto.js';
 import { CurrentUser } from '../common/decorators/current-user.decorator.js';
+import { EventPolicyGuard } from '../common/guards/event-policy.guard.js';
+import { CheckPolicy } from '../common/decorators/check-policy.decorator.js';
 
 @Controller({ path: 'events', version: '1' })
-@UseGuards(RolesGuard)
+@UseGuards(RolesGuard, EventPolicyGuard)
 @UseInterceptors(TimingInterceptor)
 export class EventsV1Controller {
   constructor(
@@ -104,7 +106,7 @@ export class EventsV1Controller {
   }
 
   @Patch(':id')
-  @Roles('admin', 'organizer')
+  @CheckPolicy('update')
   async update(
     @Param('id') id: string,
     @Body() dto: UpdateEventDto,
