@@ -15,4 +15,5 @@ export interface SessionRepository {
     eventId: string,
   ): Promise<Session | undefined>;
   findById(id: string): Promise<Session | undefined>;
+  save(session: Session): Promise<Session>;
 }
