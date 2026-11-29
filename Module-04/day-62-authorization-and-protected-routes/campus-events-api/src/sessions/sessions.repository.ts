@@ -30,4 +30,9 @@ export class InMemorySessionsRepository implements SessionRepository {
       (session) => session.id === sessionId && session.eventId === eventId,
     );
   }
+
+  async save(session: Session): Promise<Session> {
+    this.sessions.set(session.id, session);
+    return session;
+  }
 }
