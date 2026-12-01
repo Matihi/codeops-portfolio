@@ -3,7 +3,6 @@ import {
   Controller,
   Get,
   Header,
-  NotFoundException,
   Param,
   Patch,
   Post,
@@ -12,12 +11,10 @@ import {
 } from '@nestjs/common';
 import { EventsService } from './events.service.js';
 import type { Event } from './events.interfaces.js';
-import { EventNotFoundError } from './events.errors.js';
 import { CreateEventDto } from './dto/create-event.dto.js';
 import { FindEventsQueryDto } from './dto/find-events-query.dto.js';
 import { SessionsService } from '../sessions/sessions.service.js';
 import { Session } from '../sessions/sessions.interfaces.js';
-import { SessionForEventNotFoundError } from '../sessions/sessions.errors.js';
 import type { AuthUser, Page } from '../common/common.interfaces.js';
 import { RolesGuard } from '../common/guards/roles.guard.js';
 import { Roles } from '../common/decorators/roles.decorators.js';
@@ -54,27 +51,13 @@ export class EventsV1Controller {
   @Get(':id')
   @Header('Cache-Control', 'public, max-age=60')
   async findById(@Param('id') id: string): Promise<Event> {
-    try {
-      return await this.eventsService.findById(id);
-    } catch (error) {
-      if (error instanceof EventNotFoundError) {
-        throw new NotFoundException(error.message);
-      }
-      throw error;
-    }
+    return this.eventsService.findById(id);
   }
 
   @Get(':id/sessions')
   @Header('Cache-Control', 'public, max-age=60')
   async findSessions(@Param('id') id: string): Promise<Page<Session>> {
-    try {
-      await this.eventsService.findById(id);
-    } catch (error) {
-      if (error instanceof EventNotFoundError) {
-        throw new NotFoundException(error.message);
-      }
-      throw error;
-    }
+    await this.eventsService.findById(id);
     return this.sessionsService.findAllByEventId(id);
   }
 
@@ -84,18 +67,8 @@ export class EventsV1Controller {
     @Param('eventId') eventId: string,
     @Param('sessionId') sessionId: string,
   ): Promise<Session> {
-    try {
-      await this.eventsService.findById(eventId);
-      return await this.sessionsService.findOneByEventId(sessionId, eventId);
-    } catch (error) {
-      if (error instanceof EventNotFoundError) {
-        throw new NotFoundException(error.message);
-      }
-      if (error instanceof SessionForEventNotFoundError) {
-        throw new NotFoundException(error.message);
-      }
-      throw error;
-    }
+    await this.eventsService.findById(eventId);
+    return this.sessionsService.findOneByEventId(sessionId, eventId);
   }
 
   @Post()
@@ -124,17 +97,6 @@ export class EventsV1Controller {
     @Param('sessionId') sessionId: string,
     @Body() dto: UpdateSessionDto,
   ): Promise<Session> {
-    try {
-      return await this.sessionsService.updateSessionForEvent(
-        sessionId,
-        eventId,
-        dto,
-      );
-    } catch (error) {
-      if (error instanceof SessionForEventNotFoundError) {
-        throw new NotFoundException(error.message);
-      }
-      throw error;
-    }
+    return this.sessionsService.updateSessionForEvent(sessionId, eventId, dto);
   }
 }
