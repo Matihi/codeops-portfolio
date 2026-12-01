@@ -3,7 +3,6 @@ import {
   ExecutionContext,
   ForbiddenException,
   Injectable,
-  NotFoundException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { EventsService } from '../../events/events.service.js';
@@ -21,37 +20,30 @@ export class EventPolicyGuard implements CanActivate {
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    try {
-      const action = this.reflector.get<EventAction>(
-        POLICY_KEY,
-        context.getHandler(),
-      );
-      if (!action) {
-        return true;
-      }
-      const request = context.switchToHttp().getRequest();
-      const event = await this.events.findById(request.params.id);
-
-      request.event = event;
-
-      const user: AuthUser = request.user;
-      if (
-        user.roles.includes('student') &&
-        !user.roles.includes('admin') &&
-        !user.roles.includes('organizer')
-      ) {
-        throw new ForbiddenException('Insufficient role');
-      }
-
-      if (!this.policy.can(user, action, event)) {
-        throw new EventNotFoundError(request.params.id);
-      }
+    const action = this.reflector.get<EventAction>(
+      POLICY_KEY,
+      context.getHandler(),
+    );
+    if (!action) {
       return true;
-    } catch (error) {
-      if (error instanceof EventNotFoundError) {
-        throw new NotFoundException(error.message);
-      }
-      throw error;
     }
+    const request = context.switchToHttp().getRequest();
+    const event = await this.events.findById(request.params.id);
+
+    request.event = event;
+
+    const user: AuthUser = request.user;
+    if (
+      user.roles.includes('student') &&
+      !user.roles.includes('admin') &&
+      !user.roles.includes('organizer')
+    ) {
+      throw new ForbiddenException('Insufficient role');
+    }
+
+    if (!this.policy.can(user, action, event)) {
+      throw new EventNotFoundError(request.params.id);
+    }
+    return true;
   }
 }
