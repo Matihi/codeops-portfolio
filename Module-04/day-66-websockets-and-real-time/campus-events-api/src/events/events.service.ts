@@ -4,13 +4,17 @@ import type { Event, EventRepository } from './events.interfaces.js';
 import { EventNotFoundError } from './events.errors.js';
 import { CreateEventDto } from './dto/create-event.dto.js';
 import { FindEventsQueryDto } from './dto/find-events-query.dto.js';
-import type { Page } from '../common/common.interfaces.js';
+import type { AuthUser, Page } from '../common/common.interfaces.js';
 import { UpdateEventDto } from './dto/update-event.dto.js';
+import { EventPolicy } from '../common/policies/event.policy.js';
+import { unlink } from 'node:fs/promises';
+import { join } from 'node:path';
 
 @Injectable()
 export class EventsService {
   constructor(
     @Inject(EVENT_REPOSITORY) private readonly repository: EventRepository,
+    private readonly policy: EventPolicy,
   ) {}
 
   async findAll(query: FindEventsQueryDto): Promise<Page<Event>> {
@@ -133,6 +137,47 @@ export class EventsService {
     const value = source[key];
     if (value !== undefined && value !== null) {
       target[key] = value;
+    }
+  }
+
+  async attachFile(
+    eventId: string,
+    user: AuthUser,
+    fileName: string,
+  ): Promise<{ eventId: string; fileName: string }> {
+    const filePath = join(process.cwd(), 'uploads', fileName);
+    const event = await this.repository.findById(eventId);
+    if (!event) {
+      await this.deleteFile(filePath);
+      throw new EventNotFoundError(eventId);
+    }
+
+    if (!this.policy.can(user, 'update', event)) {
+      await this.deleteFile(filePath);
+      throw new EventNotFoundError(eventId);
+    }
+
+    if (event.posterFile) {
+      const filePath = join(process.cwd(), 'uploads', event.posterFile);
+      await this.deleteFile(filePath);
+    }
+
+    await this.repository.save({
+      ...event,
+      posterFile: fileName,
+    });
+    return { eventId, fileName };
+  }
+
+  private async deleteFile(filePath: string): Promise<void> {
+    try {
+      await unlink(filePath);
+    } catch (error) {
+      if (error instanceof Error) {
+        console.log(`Failed to delete file: ${error.message}`);
+      } else {
+        console.log(`Failed to delete file: ${error}`);
+      }
     }
   }
 }
