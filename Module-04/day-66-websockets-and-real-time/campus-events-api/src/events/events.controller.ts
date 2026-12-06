@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -7,6 +8,7 @@ import {
   Patch,
   Post,
   Query,
+  UploadedFile,
   UseGuards,
 } from '@nestjs/common';
 import { EventsService } from './events.service.js';
@@ -27,6 +29,9 @@ import { CheckPolicy } from '../common/decorators/check-policy.decorator.js';
 import { UpdateSessionDto } from '../sessions/dto/update-session.dto.js';
 import { SessionPolicyGuard } from '../common/guards/session-policy.guard.js';
 import { CheckSessionPolicy } from '../common/decorators/check-session-policy.decorator.js';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { extname } from 'node:path';
 
 @Controller({ path: 'events', version: '1' })
 @UseGuards(RolesGuard, EventPolicyGuard, SessionPolicyGuard)
@@ -98,5 +103,41 @@ export class EventsV1Controller {
     @Body() dto: UpdateSessionDto,
   ): Promise<Session> {
     return this.sessionsService.updateSessionForEvent(sessionId, eventId, dto);
+  }
+
+  @Post(':id/poster')
+  @Roles('admin', 'organizer')
+  @CheckPolicy('update')
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: './uploads',
+        filename: (req, file, callback) => {
+          const safeName = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+          callback(null, safeName + extname(file.originalname).toLowerCase());
+        },
+      }),
+      limits: { fileSize: 5 * 1024 * 1024 },
+      fileFilter: (req, file, callback) => {
+        const allowed = ['image/jpeg', 'image/png'];
+        if (!allowed.includes(file.mimetype)) {
+          return callback(
+            new BadRequestException('File type not allowed'),
+            false,
+          );
+        }
+        callback(null, true);
+      },
+    }),
+  )
+  async uploadFile(
+    @Param('id') eventId: string,
+    @CurrentUser() user: AuthUser,
+    @UploadedFile() file: Express.Multer.File,
+  ) {
+    if (!file) {
+      throw new BadRequestException('A file is required');
+    }
+    return this.eventsService.attachFile(eventId, user, file.filename);
   }
 }
