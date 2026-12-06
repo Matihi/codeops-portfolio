@@ -66,7 +66,7 @@ x-api-key: {{$dotenv ADMIN_TEST_KEY}}
   }
 
 ###
-@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibGVtbGVtQGV4YW1wbGUuZXQiLCJyb2xlcyI6WyJzdHVkZW50Il0sImlhdCI6MTc5NTk3NjI5MiwiZXhwIjoxNzk1OTc3MTkyfQ.whamMmxCrPAF5j-A4OXcJ_LK8fQnr9lHgtZwiKo9oVE
+@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoiYWxtYXpAZXhhbXBsZS5ldCIsInJvbGVzIjpbImFkbWluIl0sImlhdCI6MTc5NjU4MzM3MiwiZXhwIjoxNzk2NTg0MjcyfQ.jgSqKimdWTOoxCnrVCuMRlWfKO5BYn5bqy9xXirJ-jk
 
 ###
 PATCH {{baseUrl}}/events/evt-101
@@ -86,3 +86,16 @@ Authorization: Bearer {{accessToken}}
 {
   "title": "abc123"
 }
+
+### upload file
+
+POST {{baseUrl}}/events/evt-101/poster
+Content-Type: multipart/form-data; boundary=----Boundary123
+Authorization: Bearer {{accessToken}}
+
+------Boundary123
+Content-Disposition: form-data; name="file"; filename="{{$dotenv FILE_NAME}}"
+Content-Type: image/png
+
+< {{$dotenv FILE_DIR}}\{{$dotenv FILE_NAME}}
+------Boundary123--
