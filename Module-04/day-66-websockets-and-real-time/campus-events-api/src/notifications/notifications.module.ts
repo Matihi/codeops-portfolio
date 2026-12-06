@@ -1,7 +1,12 @@
 import { Module } from '@nestjs/common';
 import { NotificationsService } from './notifications.service.js';
+import { SENT_STORE } from './sent-store.token.js';
+import { InMemorySentStore } from './sent-store.js';
 
 @Module({
-  providers: [NotificationsService],
+  providers: [
+    NotificationsService,
+    { provide: SENT_STORE, useClass: InMemorySentStore },
+  ],
 })
 export class NotificationsModule {}
