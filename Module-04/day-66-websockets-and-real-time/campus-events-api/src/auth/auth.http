@@ -1,0 +1,113 @@
+@baseUrl = http://localhost:{{$dotenv PORT}}/api/v1
+
+@almaz = almaz@example.et
+@abebe = abebe@example.et
+@kebede = kebede@example.et
+@lemlem = lemlem@example.et
+
+### Register a new customer
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "email": "{{lemlem}}",
+    "password": "Password123!"
+}
+
+### Try the same email again - expect 409
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "email": "almaz@example.et",
+    "password": "Password123!"
+}
+
+### Invalid email - expect 400
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "email": "not-an-email",
+    "password": "Password123!"
+}
+
+### Short password - expect 400
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "email": "new@example.et",
+    "password": "123"   
+}
+
+### Extra role field - expect 400
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+    "email": "new2@example.et",
+    "password": "Password123!",
+    "roles": ["admin"]
+
+}
+
+### Login with the registered user
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "{{lemlem}}",
+    "password": "Password123!"
+}
+
+### Wrong password - expect same 401 message
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "almaz@example.et",
+    "password": "WrongPassword123!"
+}
+
+### Unknown email - expect same 401 message
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+    "email": "nobody@example.et",
+    "password": "Password123!"
+}
+
+###
+
+@almazAccessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoiYWxtYXpAZXhhbXBsZS5ldCIsInJvbGVzIjpbImFkbWluIl0sImlhdCI6MTc5NTg5MDYyOCwiZXhwIjoxNzk1ODkxNTI4fQ.jM_6mMDn6N4vbywmAuF0pc8zi7eiCSsqTPkQEjOHxBE
+
+@abebeAccessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoiYWJlYmVAZXhhbXBsZS5ldCIsInJvbGVzIjpbIm9yZ2FuaXplciJdLCJpYXQiOjE3OTU4OTA2ODYsImV4cCI6MTc5NTg5MTU4Nn0.XsoBVpak_k_bhdn5NXPPTjAL08JPWpmnZPZ3UgRWwk0
+
+@kebedeAccessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjMsImVtYWlsIjoia2ViZWRlQGV4YW1wbGUuZXQiLCJyb2xlcyI6WyJvcmdhbml6ZXIiXSwiaWF0IjoxNzk1ODkwNzU2LCJleHAiOjE3OTU4OTE2NTZ9.E4ksFx9hOOlHSy_mYu3-cdiXwoY5Cgnjr-hVe7M-9aE
+
+@lemlemAccessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjQsImVtYWlsIjoibGVtbGVtQGV4YW1wbGUuZXQiLCJyb2xlcyI6WyJzdHVkZW50Il0sImlhdCI6MTc5NTg5MDgxNSwiZXhwIjoxNzk1ODkxNzE1fQ.bJbkAMqwvlpARt2Rd-MD2g7sERgsOYJwXk9ivNTf5kU
+
+### No token - expect 401
+GET {{baseUrl}}/auth/me
+
+### Valid token - expect 200 and the user object
+GET {{baseUrl}}/auth/me 
+Authorization: Bearer {{kebedeAccessToken}}
+
+### Tampered token - expect 401
+GET {{baseUrl}}/auth/me 
+Authorization: Bearer {{almazAccessToken}}x
+
+### Refresh using the refresh token returned by login
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImlhdCI6MTc5NTYxNTA5MSwiZXhwIjoxNzk2MjE5ODkxfQ.z1RTRU-2S5egvu7AIkeSJsAmmtTkVfaQ8xTzgUMyXY8"
+}
+
+### Logout
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{almazAccessToken}}

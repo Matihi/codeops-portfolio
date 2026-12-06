@@ -1,0 +1,88 @@
+@baseUrl = http://localhost:{{$dotenv PORT}}/api/v1
+###
+GET {{baseUrl}}
+
+###
+GET {{baseUrl}}/events
+Authorization: Bearer {{accessToken}}
+# x-api-key: {{$dotenv CORRECT_TEST_KEY}}
+
+###
+GET  {{baseUrl}}/events?category=technology
+
+###
+GET {{baseUrl}}/events?isPublished=true
+
+###
+GET {{baseUrl}}/events?sortBy=eventDate&order=asc&page=2&limit=2
+
+###
+GET {{baseUrl}}/events/upcoming
+Authorization: Bearer {{accessToken}}
+###
+GET {{baseUrl}}/events/evt-101
+
+###
+GET {{baseUrl}}/events/evt-109
+
+###
+GET {{baseUrl}}/events/evt-101/sessions
+Authorization: Bearer {{accessToken}}
+###
+GET {{baseUrl}}/events/evt-101/sessions
+x-api-key: {{$dotenv WRONG_TEST_KEY}}
+
+###
+GET {{baseUrl}}/events/evt-101/sessions/ses-102
+x-api-key: {{$dotenv CORRECT_TEST_KEY}}
+Authorization: Bearer {{accessToken}}
+###
+POST {{baseUrl}}/events HTTP/1.1
+Content-Type: application/json
+x-api-key: {{$dotenv ADMIN_TEST_KEY}}
+Authorization: Bearer {{accessToken}}
+
+{
+    "title": "Photography Workshop",
+    "description": "Learn basic photography techniques and creative composition.",
+    "location": "Arts Building, Studio 2",
+    "eventDate": "2026-12-08T11:00:00.000Z",
+    "category": "arts",
+    "isPublished": false
+}
+
+###
+POST {{baseUrl}}/events HTTP/1.1
+Content-Type: application/json
+x-api-key: {{$dotenv ADMIN_TEST_KEY}}
+
+{
+   "description":
+      "Practical advice on CV writing, interviews, and career planning.",
+    "location": "Engineering Block, Room 5",
+    "eventDate": "2026-12-19T09:00:00.000Z",
+    "category": "education",
+    "isPublished": true
+  }
+
+###
+@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoibGVtbGVtQGV4YW1wbGUuZXQiLCJyb2xlcyI6WyJzdHVkZW50Il0sImlhdCI6MTc5NTk3NjI5MiwiZXhwIjoxNzk1OTc3MTkyfQ.whamMmxCrPAF5j-A4OXcJ_LK8fQnr9lHgtZwiKo9oVE
+
+###
+PATCH {{baseUrl}}/events/evt-101
+Content-Type: application/json
+x-api-key: {{$dotenv ADMIN_TEST_KEY}}
+Authorization: Bearer {{accessToken}}
+
+{
+  "title": "Cloud Computing 101"
+}
+
+###
+PATCH {{baseUrl}}/events/evt-102/sessions/ses-113
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "title": "abc123"
+}
