@@ -10,7 +10,7 @@ POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
 {
-    "email": "{{lemlem}}",
+    "email": "{{almaz}}",
     "password": "Password123!"
 }
 
@@ -57,7 +57,7 @@ POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-    "email": "{{lemlem}}",
+    "email": "{{almaz}}",
     "password": "Password123!"
 }
 
@@ -81,7 +81,7 @@ Content-Type: application/json
 
 ###
 
-@almazAccessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoiYWxtYXpAZXhhbXBsZS5ldCIsInJvbGVzIjpbImFkbWluIl0sImlhdCI6MTc5NTg5MDYyOCwiZXhwIjoxNzk1ODkxNTI4fQ.jM_6mMDn6N4vbywmAuF0pc8zi7eiCSsqTPkQEjOHxBE
+@almazAccessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoiYWxtYXpAZXhhbXBsZS5ldCIsInJvbGVzIjpbImFkbWluIl0sImlhdCI6MTc5NjU3MTgzNCwiZXhwIjoxNzk2NTcyNzM0fQ.2v-GMiirAk0SWTCr5TvVjGJs3VT5yFhNBVtBMYpHEBs
 
 @abebeAccessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjIsImVtYWlsIjoiYWJlYmVAZXhhbXBsZS5ldCIsInJvbGVzIjpbIm9yZ2FuaXplciJdLCJpYXQiOjE3OTU4OTA2ODYsImV4cCI6MTc5NTg5MTU4Nn0.XsoBVpak_k_bhdn5NXPPTjAL08JPWpmnZPZ3UgRWwk0
 
@@ -94,7 +94,7 @@ GET {{baseUrl}}/auth/me
 
 ### Valid token - expect 200 and the user object
 GET {{baseUrl}}/auth/me 
-Authorization: Bearer {{kebedeAccessToken}}
+Authorization: Bearer {{almazAccessToken}}
 
 ### Tampered token - expect 401
 GET {{baseUrl}}/auth/me 
