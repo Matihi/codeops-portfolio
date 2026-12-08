@@ -6,6 +6,9 @@
 #uploaded files
 /uploads
 
+# tests
+/tmp
+
 # TypeScript build cache
 *.tsbuildinfo
 
