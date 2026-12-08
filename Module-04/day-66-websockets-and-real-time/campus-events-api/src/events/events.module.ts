@@ -6,9 +6,10 @@ import { InMemoryEventsRepository } from './events.repository.js';
 import { SessionsModule } from '../sessions/sessions.module.js';
 import { ConfigModule } from '@nestjs/config';
 import { EventPolicy } from '../common/policies/event.policy.js';
+import { NotificationsModule } from '../notifications/notifications.module.js';
 
 @Module({
-  imports: [SessionsModule, ConfigModule],
+  imports: [SessionsModule, ConfigModule, NotificationsModule],
   controllers: [EventsV1Controller],
   providers: [
     EventsService,
