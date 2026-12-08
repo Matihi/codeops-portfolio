@@ -91,8 +91,9 @@ export class EventsV1Controller {
   async update(
     @Param('id') id: string,
     @Body() dto: UpdateEventDto,
+    @CurrentUser() user: AuthUser,
   ): Promise<Event> {
-    return this.eventsService.update(id, dto);
+    return this.eventsService.update(id, dto, user.id);
   }
 
   @Patch(':eventId/sessions/:sessionId')

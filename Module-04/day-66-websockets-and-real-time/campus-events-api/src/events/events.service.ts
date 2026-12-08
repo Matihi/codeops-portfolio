@@ -9,12 +9,14 @@ import { UpdateEventDto } from './dto/update-event.dto.js';
 import { EventPolicy } from '../common/policies/event.policy.js';
 import { unlink } from 'node:fs/promises';
 import { join } from 'node:path';
+import { NotificationsService } from '../notifications/notifications.service.js';
 
 @Injectable()
 export class EventsService {
   constructor(
     @Inject(EVENT_REPOSITORY) private readonly repository: EventRepository,
     private readonly policy: EventPolicy,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async findAll(query: FindEventsQueryDto): Promise<Page<Event>> {
@@ -100,7 +102,11 @@ export class EventsService {
     });
   }
 
-  async update(eventId: string, dto: UpdateEventDto): Promise<Event> {
+  async update(
+    eventId: string,
+    dto: UpdateEventDto,
+    organizerId: number,
+  ): Promise<Event> {
     const event = await this.repository.findById(eventId);
     if (!event) {
       throw new EventNotFoundError(eventId);
@@ -128,10 +134,14 @@ export class EventsService {
       this.assignValue(eventToBeUpdated, definedUpdates, key);
     }
 
-    return this.repository.save({
+    const updatedEvent = await this.repository.save({
       ...eventToBeUpdated,
       eventDate: new Date(eventToBeUpdated.eventDate),
     });
+    if (organizerId !== updatedEvent.organizerId) {
+      this.notifications.sendEventUpdated(updatedEvent);
+    }
+    return updatedEvent;
   }
 
   private assignValue<T extends object, K extends keyof T>(
