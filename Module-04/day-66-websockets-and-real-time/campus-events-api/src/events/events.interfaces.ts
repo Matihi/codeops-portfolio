@@ -7,6 +7,7 @@ export interface Event {
   category: string;
   isPublished: boolean;
   organizerId: number;
+  organizerEmail: string;
   posterFile?: string;
 }
 

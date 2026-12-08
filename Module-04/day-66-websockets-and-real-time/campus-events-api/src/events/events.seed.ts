@@ -1,4 +1,6 @@
-export const EVENTS_SEED = [
+import { Event } from './events.interfaces.js';
+
+export const EVENTS_SEED: Event[] = [
   {
     id: 'evt-101',
     title: 'Intro to Cloud Computing',
@@ -8,6 +10,7 @@ export const EVENTS_SEED = [
     category: 'technology',
     isPublished: true,
     organizerId: 1,
+    organizerEmail: 'almaz@example.et',
   },
   {
     id: 'evt-102',
@@ -18,6 +21,7 @@ export const EVENTS_SEED = [
     category: 'technology',
     isPublished: false,
     organizerId: 2,
+    organizerEmail: 'abebe@example.et',
   },
   {
     id: 'evt-103',
@@ -29,6 +33,7 @@ export const EVENTS_SEED = [
     category: 'business',
     isPublished: true,
     organizerId: 2,
+    organizerEmail: 'abebe@example.et',
   },
   {
     id: 'evt-104',
@@ -39,6 +44,7 @@ export const EVENTS_SEED = [
     category: 'sports',
     isPublished: true,
     organizerId: 3,
+    organizerEmail: 'kebede@example.et',
   },
   {
     id: 'evt-105',
@@ -50,6 +56,7 @@ export const EVENTS_SEED = [
     category: 'technology',
     isPublished: true,
     organizerId: 3,
+    organizerEmail: 'kebede@example.et',
   },
   {
     id: 'evt-106',
@@ -61,5 +68,6 @@ export const EVENTS_SEED = [
     category: 'environment',
     isPublished: false,
     organizerId: 4,
+    organizerEmail: 'selam@example.et',
   },
 ];

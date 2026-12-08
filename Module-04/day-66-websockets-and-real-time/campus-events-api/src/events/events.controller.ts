@@ -83,7 +83,7 @@ export class EventsV1Controller {
     @Body() dto: CreateEventDto,
     @CurrentUser() user: AuthUser,
   ): Promise<Event> {
-    return this.eventsService.create(dto, user.id);
+    return this.eventsService.create(dto, user.id, user.email);
   }
 
   @Patch(':id')
